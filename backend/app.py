@@ -16,6 +16,8 @@ from analytics import analytics_bp
 
 app = Flask(__name__)
 
+
+
 # --------------------------------------------------
 # SESSION CONFIGURATION
 # --------------------------------------------------
@@ -24,8 +26,14 @@ BASE_DIR = Path(__file__).resolve().parent
 SESSION_DIR = BASE_DIR / "flask_session"
 SESSION_DIR.mkdir(exist_ok=True)
 
-app.config["SECRET_KEY"] = os.environ.get(
-    "DAILYMILES_SECRET_KEY",
+IS_PRODUCTION = os.environ.get("RENDER") == "true"
+
+SECRET_KEY = os.environ.get("DAILYMILES_SECRET_KEY")
+
+if IS_PRODUCTION and not SECRET_KEY:
+    raise RuntimeError("DAILYMILES_SECRET_KEY must be configured.")
+
+app.config["SECRET_KEY"] = SECRET_KEY or (
     "daily-miles-local-development-key-change-before-deployment"
 )
 
@@ -36,7 +44,7 @@ app.config["SESSION_USE_SIGNER"] = True
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = False  # Local HTTP development only
+app.config["SESSION_COOKIE_SECURE"] = IS_PRODUCTION
 
 Session(app)
 
@@ -44,6 +52,23 @@ Session(app)
 # --------------------------------------------------
 # CORS CONFIGURATION
 # --------------------------------------------------
+
+FRONTEND_ORIGIN = os.environ.get(
+    "FRONTEND_ORIGIN",
+    "http://localhost:5173"
+).rstrip("/")
+
+CORS(
+    app,
+    resources={
+        r"/api/*": {
+            "origins": [FRONTEND_ORIGIN]
+        }
+    },
+    supports_credentials=True,
+    allow_headers=["Content-Type", "X-Requested-With"],
+    methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+)
 
 FRONTEND_ORIGIN = "http://localhost:5173"
 
@@ -73,21 +98,8 @@ app.register_blueprint(analytics_bp)
 # --------------------------------------------------
 
 @app.before_request
-@app.before_request
 def protect_api_requests():
 
-    # Require a custom header for requests that change data.
-    # The frontend API file will send this header.
-    if request.path.startswith("/api/") and request.method in [
-        "POST", "PUT", "PATCH", "DELETE"
-    ]:
-        if request.headers.get("X-Requested-With") != "XMLHttpRequest":
-            return jsonify({
-                "error": "Invalid request."
-            }), 403
-
-    # Require a custom header for requests that change data.
-    # The frontend API file will be updated to send this header.
     if request.path.startswith("/api/") and request.method in [
         "POST", "PUT", "PATCH", "DELETE"
     ]:
@@ -177,8 +189,13 @@ def validate_journey(data, partial=False):
 
         value = data[field]
 
-        if field in ["journey_date", "start_location", "destination",
-                     "transport_mode", "notes"]:
+        if field in [
+            "journey_date",
+            "start_location",
+            "destination",
+            "transport_mode",
+            "notes"
+        ]:
 
             if value is None:
                 if field in ["notes", "distance"]:
