@@ -1,0 +1,547 @@
+
+/* Analytics page */
+
+.analytics-page {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 12px 28px 40px;
+  color: #282440;
+  box-sizing: border-box;
+}
+
+.analytics-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 27px;
+}
+
+.analytics-heading h1 {
+  font-size: 32px;
+  font-weight: 750;
+  margin: 0 0 7px;
+  letter-spacing: -0.7px;
+}
+
+.analytics-heading p,
+.analytics-panel-heading p {
+  color: #89859e;
+  font-size: 14px;
+  margin: 0;
+}
+
+.analytics-heading-icon {
+  color: #8059e8;
+  flex-shrink: 0;
+}
+
+/* Summary cards */
+
+.analytics-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 23px;
+}
+
+.analytics-stat-card {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #eeebf6;
+  border-radius: 15px;
+  padding: 21px;
+  box-shadow: 0 4px 15px rgba(35, 25, 75, 0.035);
+}
+
+.analytics-stat-icon {
+  display: block;
+  margin-bottom: 17px;
+}
+
+.analytics-stat-icon.purple {
+  color: #8059e8;
+}
+
+.analytics-stat-icon.green {
+  color: #279b62;
+}
+
+.analytics-stat-icon.blue {
+  color: #4385d8;
+}
+
+.analytics-stat-icon.orange {
+  color: #e18a3b;
+}
+
+.analytics-stat-card p {
+  color: #85819a;
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+.analytics-stat-card h2 {
+  font-size: 25px;
+  font-weight: 750;
+  margin: 0 0 7px;
+  color: #292541;
+  overflow-wrap: anywhere;
+}
+
+.analytics-stat-card > span {
+  color: #aaa6b9;
+  font-size: 12px;
+}
+
+/* Panels */
+
+.analytics-panel {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #eeebf6;
+  border-radius: 16px;
+  padding: 23px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 15px rgba(35, 25, 75, 0.035);
+}
+
+.analytics-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.analytics-panel-heading h2 {
+  color: #292541;
+  font-size: 19px;
+  font-weight: 720;
+  margin: 0 0 6px;
+}
+
+.analytics-panel-icon {
+  color: #8059e8;
+}
+
+.analytics-heading-small-icon {
+  color: #8059e8;
+  flex-shrink: 0;
+}
+
+/* Monthly spending chart */
+
+.monthly-analytics-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 14px;
+  min-height: 235px;
+  padding: 12px 5px 0;
+}
+
+.monthly-analytics-column {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.monthly-analytics-value {
+  color: #5f4a9c;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.monthly-analytics-bar-area {
+  height: 155px;
+  width: min(100%, 55px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #f4f0ff;
+  border-radius: 9px 9px 0 0;
+  overflow: hidden;
+}
+
+.monthly-analytics-bar {
+  width: 100%;
+  background: linear-gradient(180deg, #a58af5, #7952df);
+  border-radius: 8px 8px 0 0;
+  min-height: 4px;
+  transition: height 0.35s ease;
+}
+
+.monthly-analytics-label {
+  color: #77738c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.monthly-analytics-count {
+  color: #aaa6b9;
+  font-size: 11px;
+}
+
+/* Two-column panels */
+
+.analytics-two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.analytics-two-column .analytics-panel {
+  min-width: 0;
+}
+
+/* Transport breakdown */
+
+.transport-analytics-list,
+.weekday-analytics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+.transport-analytics-top,
+.transport-analytics-bottom,
+.weekday-analytics-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.transport-analytics-top {
+  margin-bottom: 11px;
+  font-size: 13px;
+  color: #77738c;
+}
+
+.transport-analytics-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #34304c;
+}
+
+.transport-analytics-name strong,
+.weekday-analytics-top strong {
+  font-size: 14px;
+}
+
+.transport-analytics-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8059e8;
+}
+
+.analytics-progress-track {
+  width: 100%;
+  height: 8px;
+  background: #f0edf6;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.analytics-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #a58af5, #7952df);
+  border-radius: 20px;
+  transition: width 0.35s ease;
+}
+
+.transport-analytics-bottom {
+  margin-top: 9px;
+  font-size: 12px;
+  color: #9995aa;
+}
+
+.transport-analytics-bottom strong {
+  color: #6346bd;
+  font-size: 13px;
+}
+
+.weekday-analytics-top {
+  margin-bottom: 10px;
+  color: #34304c;
+}
+
+.weekday-analytics-top span {
+  font-size: 12px;
+  color: #85819a;
+}
+
+.weekday-fill {
+  background: linear-gradient(90deg, #78b7e8, #528bd0);
+}
+
+.weekday-analytics-detail {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #9995aa;
+}
+
+/* Route insights */
+
+.route-analytics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.route-analytics-card {
+  border: 1px solid #eeeaf6;
+  background: #fdfcff;
+  border-radius: 13px;
+  padding: 18px;
+}
+
+.route-analytics-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 19px;
+}
+
+.route-analytics-number {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f0ebff;
+  color: #7952df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.route-analytics-title h3 {
+  font-size: 15px;
+  margin: 0 0 5px;
+  color: #302c49;
+}
+
+.route-analytics-title p {
+  margin: 0;
+  color: #9995aa;
+  font-size: 12px;
+}
+
+.route-analytics-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.route-analytics-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.route-analytics-details span {
+  color: #9995aa;
+  font-size: 12px;
+}
+
+.route-analytics-details strong {
+  color: #5f49a0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Messages */
+
+.analytics-message,
+.analytics-error {
+  text-align: center;
+  padding: 30px 15px;
+  color: #89859e;
+  font-size: 14px;
+}
+
+.analytics-error {
+  color: #c34b58;
+}
+
+/* DARK MODE */
+
+.app[data-theme="dark"] .analytics-page {
+  color: #f1effa;
+}
+
+.app[data-theme="dark"] .analytics-heading p,
+.app[data-theme="dark"] .analytics-panel-heading p {
+  color: #aaa5bd;
+}
+
+.app[data-theme="dark"] .analytics-stat-card,
+.app[data-theme="dark"] .analytics-panel {
+  background: #1c1b29;
+  border-color: #343146;
+  box-shadow: none;
+}
+
+.app[data-theme="dark"] .analytics-stat-card p,
+.app[data-theme="dark"] .analytics-stat-card > span {
+  color: #aaa5bd;
+}
+
+.app[data-theme="dark"] .analytics-stat-card h2,
+.app[data-theme="dark"] .analytics-panel-heading h2 {
+  color: #f4f1ff;
+}
+
+.app[data-theme="dark"] .monthly-analytics-value {
+  color: #c5b2ff;
+}
+
+.app[data-theme="dark"] .monthly-analytics-bar-area {
+  background: #302b43;
+}
+
+.app[data-theme="dark"] .monthly-analytics-label {
+  color: #c2bdd1;
+}
+
+.app[data-theme="dark"] .monthly-analytics-count {
+  color: #918ba5;
+}
+
+.app[data-theme="dark"] .transport-analytics-top,
+.app[data-theme="dark"] .transport-analytics-name,
+.app[data-theme="dark"] .weekday-analytics-top {
+  color: #e6e1f2;
+}
+
+.app[data-theme="dark"] .transport-analytics-bottom,
+.app[data-theme="dark"] .weekday-analytics-detail,
+.app[data-theme="dark"] .weekday-analytics-top span {
+  color: #aaa5bd;
+}
+
+.app[data-theme="dark"] .transport-analytics-bottom strong {
+  color: #c2aaff;
+}
+
+.app[data-theme="dark"] .analytics-progress-track {
+  background: #373247;
+}
+
+.app[data-theme="dark"] .route-analytics-card {
+  background: #242234;
+  border-color: #3b3650;
+}
+
+.app[data-theme="dark"] .route-analytics-title h3 {
+  color: #f1effa;
+}
+
+.app[data-theme="dark"] .route-analytics-title p,
+.app[data-theme="dark"] .route-analytics-details span {
+  color: #aaa5bd;
+}
+
+.app[data-theme="dark"] .route-analytics-details strong {
+  color: #c2aaff;
+}
+
+.app[data-theme="dark"] .analytics-message {
+  color: #aaa5bd;
+}
+
+/* Responsive */
+
+@media (max-width: 1050px) {
+  .analytics-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 750px) {
+  .analytics-page {
+    padding: 15px;
+  }
+
+  .analytics-two-column {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .analytics-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-panel {
+    padding: 17px;
+  }
+
+  .route-analytics-details {
+    grid-template-columns: 1fr;
+  }
+
+  .monthly-analytics-chart {
+    gap: 5px;
+  }
+
+  .monthly-analytics-value {
+    font-size: 10px;
+  }
+}
+/* Remove square backgrounds behind Analytics icons */
+
+.analytics-heading-icon,
+.analytics-panel-icon,
+.analytics-stat-icon,
+.transport-analytics-icon {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.analytics-heading-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.analytics-stat-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.analytics-panel-icon svg,
+.transport-analytics-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.analytics-heading-icon,
+.analytics-panel-icon,
+.analytics-stat-icon,
+.transport-analytics-icon {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}

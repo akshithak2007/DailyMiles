@@ -1,0 +1,35 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+backend/venv/
+
+# Database and personal data
+*.db
+*.sqlite
+*.sqlite3
+
+# Node.js
+node_modules/
+dist/
+npm-debug.log*
+
+# Build and cache files
+.cache/
+.vite/
+.pytest_cache/
+
+# Operating system
+.DS_Store
+Thumbs.db
+# Flask session files
+backend/flask_session/
