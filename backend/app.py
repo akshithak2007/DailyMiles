@@ -17,7 +17,6 @@ from analytics import analytics_bp
 app = Flask(__name__)
 
 
-
 # --------------------------------------------------
 # SESSION CONFIGURATION
 # --------------------------------------------------
@@ -31,7 +30,9 @@ IS_PRODUCTION = os.environ.get("RENDER") == "true"
 SECRET_KEY = os.environ.get("DAILYMILES_SECRET_KEY")
 
 if IS_PRODUCTION and not SECRET_KEY:
-    raise RuntimeError("DAILYMILES_SECRET_KEY must be configured.")
+    raise RuntimeError(
+        "DAILYMILES_SECRET_KEY must be configured."
+    )
 
 app.config["SECRET_KEY"] = SECRET_KEY or (
     "daily-miles-local-development-key-change-before-deployment"
@@ -43,7 +44,9 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_USE_SIGNER"] = True
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_SAMESITE"] = (
+    "None" if IS_PRODUCTION else "Lax"
+)
 app.config["SESSION_COOKIE_SECURE"] = IS_PRODUCTION
 
 Session(app)
@@ -66,22 +69,18 @@ CORS(
         }
     },
     supports_credentials=True,
-    allow_headers=["Content-Type", "X-Requested-With"],
-    methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"]
-)
-
-FRONTEND_ORIGIN = "http://localhost:5173"
-
-CORS(
-    app,
-    resources={
-        r"/api/*": {
-            "origins": [FRONTEND_ORIGIN]
-        }
-    },
-    supports_credentials=True,
-    allow_headers=["Content-Type", "X-Requested-With"],
-    methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+    allow_headers=[
+        "Content-Type",
+        "X-Requested-With"
+    ],
+    methods=[
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS"
+    ]
 )
 
 
@@ -94,6 +93,31 @@ app.register_blueprint(analytics_bp)
 
 
 # --------------------------------------------------
+# DATABASE INITIALIZATION
+# --------------------------------------------------
+
+# Runs when Gunicorn imports this application.
+# Make sure initialize_database() uses CREATE TABLE IF NOT EXISTS
+# and does not overwrite existing user data.
+
+initialize_database()
+
+
+# --------------------------------------------------
+# HOMEPAGE
+# --------------------------------------------------
+
+@app.route("/", methods=["GET"])
+def home():
+
+    return jsonify({
+        "application": "DailyMiles",
+        "message": "DailyMiles backend is running!",
+        "status": "success"
+    }), 200
+
+
+# --------------------------------------------------
 # REQUEST PROTECTION
 # --------------------------------------------------
 
@@ -101,9 +125,16 @@ app.register_blueprint(analytics_bp)
 def protect_api_requests():
 
     if request.path.startswith("/api/") and request.method in [
-        "POST", "PUT", "PATCH", "DELETE"
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
     ]:
-        if request.headers.get("X-Requested-With") != "XMLHttpRequest":
+
+        if request.headers.get(
+            "X-Requested-With"
+        ) != "XMLHttpRequest":
+
             return jsonify({
                 "error": "Invalid request."
             }), 403
@@ -119,6 +150,7 @@ def login_required(function):
     def decorated_function(*args, **kwargs):
 
         if not session.get("user_id"):
+
             return jsonify({
                 "error": "Please log in to continue."
             }), 401
@@ -178,9 +210,14 @@ def validate_journey(data, partial=False):
     ]
 
     if not partial:
+
         for field in required_fields:
+
             if field not in data or data[field] in [None, ""]:
-                return None, f"{field.replace('_', ' ').title()} is required."
+
+                return None, (
+                    f"{field.replace('_', ' ').title()} is required."
+                )
 
     for field in ALLOWED_FIELDS:
 
@@ -198,37 +235,54 @@ def validate_journey(data, partial=False):
         ]:
 
             if value is None:
-                if field in ["notes", "distance"]:
+
+                if field == "notes":
                     cleaned_data[field] = None
                     continue
 
-                return None, f"Invalid {field.replace('_', ' ')}."
+                return None, (
+                    f"Invalid {field.replace('_', ' ')}."
+                )
 
             if not isinstance(value, str):
-                return None, f"{field.replace('_', ' ').title()} must be text."
+
+                return None, (
+                    f"{field.replace('_', ' ').title()} must be text."
+                )
 
             value = value.strip()
 
             if field in ["start_location", "destination"]:
+
                 if not value:
-                    return None, f"{field.replace('_', ' ').title()} is required."
+
+                    return None, (
+                        f"{field.replace('_', ' ').title()} is required."
+                    )
 
                 if len(value) > 150:
-                    return None, f"{field.replace('_', ' ').title()} is too long."
+
+                    return None, (
+                        f"{field.replace('_', ' ').title()} is too long."
+                    )
 
             if field == "journey_date":
+
                 try:
                     date.fromisoformat(value)
+
                 except ValueError:
                     return None, "Please provide a valid journey date."
 
             if field == "transport_mode":
+
                 value = value.lower()
 
                 if value not in ALLOWED_MODES:
                     return None, "Please select a valid transport mode."
 
             if field == "notes" and len(value) > 1000:
+
                 return None, "Notes must be 1000 characters or fewer."
 
             cleaned_data[field] = value
@@ -236,6 +290,7 @@ def validate_journey(data, partial=False):
         elif field in ["cost", "duration", "distance"]:
 
             if value is None or value == "":
+
                 if field == "distance":
                     cleaned_data[field] = None
                     continue
@@ -247,6 +302,7 @@ def validate_journey(data, partial=False):
 
             try:
                 number = float(value)
+
             except (TypeError, ValueError):
                 return None, f"{field.title()} must be a number."
 
@@ -322,6 +378,7 @@ def create_journey():
     connection = get_db_connection()
 
     try:
+
         cursor = connection.execute(
             """
             INSERT INTO journeys (
@@ -367,8 +424,12 @@ def create_journey():
         }), 201
 
     except Exception:
+
         connection.rollback()
-        return jsonify({"error": "Unable to add journey."}), 500
+
+        return jsonify({
+            "error": "Unable to add journey."
+        }), 500
 
     finally:
         connection.close()
@@ -385,6 +446,7 @@ def get_journeys():
     connection = get_db_connection()
 
     try:
+
         query = """
             SELECT *
             FROM journeys
@@ -411,12 +473,14 @@ def get_journeys():
             parameters.append(end_date)
 
         if route:
+
             query += """
                 AND (
                     start_location LIKE ?
                     OR destination LIKE ?
                 )
             """
+
             search_route = f"%{route}%"
             parameters.extend([search_route, search_route])
 
@@ -450,6 +514,7 @@ def get_journey(journey_id):
     connection = get_db_connection()
 
     try:
+
         journey = connection.execute(
             """
             SELECT *
@@ -460,7 +525,10 @@ def get_journey(journey_id):
         ).fetchone()
 
         if not journey:
-            return jsonify({"error": "Journey not found."}), 404
+
+            return jsonify({
+                "error": "Journey not found."
+            }), 404
 
         return jsonify({
             "journey": journey_to_dict(journey)
@@ -480,7 +548,10 @@ def update_journey(journey_id):
 
     data = request.get_json(silent=True) or {}
 
-    cleaned_data, error = validate_journey(data, partial=True)
+    cleaned_data, error = validate_journey(
+        data,
+        partial=True
+    )
 
     if error:
         return jsonify({"error": error}), 400
@@ -488,6 +559,7 @@ def update_journey(journey_id):
     connection = get_db_connection()
 
     try:
+
         existing = connection.execute(
             """
             SELECT id
@@ -498,7 +570,10 @@ def update_journey(journey_id):
         ).fetchone()
 
         if not existing:
-            return jsonify({"error": "Journey not found."}), 404
+
+            return jsonify({
+                "error": "Journey not found."
+            }), 404
 
         update_fields = list(cleaned_data.keys())
 
@@ -506,7 +581,10 @@ def update_journey(journey_id):
             f"{field} = ?" for field in update_fields
         )
 
-        values = [cleaned_data[field] for field in update_fields]
+        values = [
+            cleaned_data[field]
+            for field in update_fields
+        ]
 
         query = f"""
             UPDATE journeys
@@ -515,7 +593,10 @@ def update_journey(journey_id):
             WHERE id = ? AND user_id = ?
         """
 
-        values.extend([journey_id, session["user_id"]])
+        values.extend([
+            journey_id,
+            session["user_id"]
+        ])
 
         connection.execute(query, values)
         connection.commit()
@@ -535,8 +616,12 @@ def update_journey(journey_id):
         }), 200
 
     except Exception:
+
         connection.rollback()
-        return jsonify({"error": "Unable to update journey."}), 500
+
+        return jsonify({
+            "error": "Unable to update journey."
+        }), 500
 
     finally:
         connection.close()
@@ -553,6 +638,7 @@ def delete_journey(journey_id):
     connection = get_db_connection()
 
     try:
+
         cursor = connection.execute(
             """
             DELETE FROM journeys
@@ -564,15 +650,22 @@ def delete_journey(journey_id):
         connection.commit()
 
         if cursor.rowcount == 0:
-            return jsonify({"error": "Journey not found."}), 404
+
+            return jsonify({
+                "error": "Journey not found."
+            }), 404
 
         return jsonify({
             "message": "Journey deleted successfully."
         }), 200
 
     except Exception:
+
         connection.rollback()
-        return jsonify({"error": "Unable to delete journey."}), 500
+
+        return jsonify({
+            "error": "Unable to delete journey."
+        }), 500
 
     finally:
         connection.close()
@@ -583,8 +676,6 @@ def delete_journey(journey_id):
 # --------------------------------------------------
 
 if __name__ == "__main__":
-
-    initialize_database()
 
     app.run(
         host="127.0.0.1",
